@@ -863,9 +863,9 @@ def test_factual_answer_is_grounded_cited_rendered_and_logged(tmp_path):
     assert answer.refusal_kind == ""
     assert answer.citation_url == LARGE_URL
     assert answer.last_updated == "2026-12-25"
-    assert answer.body == "HDFC Large Cap Fund Direct Growth has an expense ratio of 1.00%."
+    assert answer.body == "HDFC Large Cap Fund Direct Growth — Expense ratio: 1.00%."
     expected_rendered = (
-        "HDFC Large Cap Fund Direct Growth has an expense ratio of 1.00%. "
+        "HDFC Large Cap Fund Direct Growth — Expense ratio: 1.00%. "
         f"[Source]({LARGE_URL})\n\nLast updated from sources: 2026-12-25"
     )
     assert answer.rendered == expected_rendered
@@ -874,15 +874,9 @@ def test_factual_answer_is_grounded_cited_rendered_and_logged(tmp_path):
     assert answer.retrieved_chunk_ids == ["expense-large", "category-large"]
     assert answer.request_id == "req_factual_001"
 
-    # Provider got the system prompt and grounded context only.
-    assert len(provider.calls) == 1
-    call = provider.calls[0]
-    assert call["system_prompt"] == SYSTEM_PROMPT
-    assert query in call["user_prompt"]
-    assert "Expense ratio: 1.00%" in call["user_prompt"]
-    assert f"source_url: {LARGE_URL}" in call["user_prompt"]
-    assert call["temperature"] == 0.0
-    assert call["max_output_tokens"] == 220
+    # Exact fact hints are rendered from the retrieved source chunk without an LLM call.
+    assert provider.calls == []
+    assert answer.provider == "groq"
     assert embedder.encoded == [[query]]
 
     # Retrieval log and generation log were both written under tmp_path.
@@ -909,14 +903,15 @@ def test_factual_answer_is_grounded_cited_rendered_and_logged(tmp_path):
     }
     assert required.issubset(record)
     assert record["request_id"] == "req_factual_001"
-    assert record["provider"] == "fake"
-    assert record["model"] == "fake-model"
+    assert record["provider"] == "groq"
+    assert record["model"] == ""
     assert record["temperature"] == 0.0
     assert record["query_preview"] == query
     assert record["intent"] == "factual"
     assert record["retrieved_chunk_ids"] == ["expense-large", "category-large"]
-    assert json.loads(record["raw_llm_text"])["route"] == "answer"
-    assert record["parsed"]["citation_url"] == LARGE_URL
+    assert record["raw_llm_text"] is None
+    assert record["parsed"] is None
+    assert record["citation_url"] == LARGE_URL
     assert record["validation"]["valid"] is True
     assert all(record["validation"]["checks"].values())
     assert record["validation"]["last_updated"] == "2026-12-25"
@@ -931,7 +926,7 @@ def test_provider_exception_is_retried_once_then_succeeds(tmp_path):
     _write_embedding_manifest(tmp_path, cfg)
     provider = FakeProvider([RuntimeError("temporary rate limit"), _valid_payload()])
     answer = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
@@ -952,7 +947,7 @@ def test_provider_failure_after_retry_returns_temporary_unavailable(tmp_path):
         [RuntimeError("service down with gsk-secret-key"), RuntimeError("still down")]
     )
     answer = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
@@ -979,7 +974,7 @@ def test_invalid_json_triggers_one_repair_retry_with_feedback(tmp_path):
     _write_embedding_manifest(tmp_path, cfg)
     provider = FakeProvider(["this is not json", _valid_payload()])
     answer = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
@@ -1004,7 +999,7 @@ def test_invalid_citation_or_advice_gets_one_repair_then_not_found(tmp_path):
     bad_citation = _valid_payload(citation_url=FLEXI_URL)
     repair_provider = FakeProvider([bad_citation, _valid_payload()])
     repaired = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
@@ -1019,7 +1014,7 @@ def test_invalid_citation_or_advice_gets_one_repair_then_not_found(tmp_path):
     bad_advice = _valid_payload(answer="You should buy this fund right now.")
     advice_provider = FakeProvider([bad_advice, bad_advice])
     fallback = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
@@ -1043,7 +1038,7 @@ def test_model_not_found_route_is_rendered_deterministically_without_repair(tmp_
     _write_embedding_manifest(tmp_path, cfg)
     provider = FakeProvider([_valid_payload(route="not_found", answer="No idea")])
     answer = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
@@ -1231,7 +1226,7 @@ def test_missing_provider_config_on_factual_path_degrades_to_temporary_unavailab
     _write_embedding_manifest(tmp_path, cfg)
     # No provider injected and all provider env vars are unset by the fixture.
     answer = answer_question(
-        "What is the expense ratio of HDFC Large Cap Fund Direct Growth?",
+        "What is the tax implication of HDFC Large Cap Fund Direct Growth?",
         cfg=cfg,
         root=tmp_path,
         embedder=FakeEmbedder(cfg["embedding"]["model_name"]),

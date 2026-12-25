@@ -441,8 +441,7 @@ def answer_question(
     preferred_labels = set(retrieval.hints.preferred_fact_labels)
     top_match = selected[0] if selected else None
     if (
-        retrieval.hints.scheme_name is None
-        and top_match is not None
+        top_match is not None
         and top_match.fact_label in preferred_labels
     ):
         body = top_match.text
