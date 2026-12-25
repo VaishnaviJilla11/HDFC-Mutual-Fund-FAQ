@@ -14,24 +14,65 @@
   <main>
     <p class="welcome">Hi! Ask me factual questions about HDFC Mutual Fund schemes.</p>
     <div class="examples">
-      <button onclick="ask(this.dataset.q)" data-q="What is the expense ratio of HDFC Large Cap Fund Direct Growth?">What is the expense ratio of HDFC Large Cap Fund Direct Growth?</button>
-      <button onclick="ask(this.dataset.q)" data-q="What is the lock-in period for HDFC ELSS Tax Saver Fund Direct Plan Growth?">What is the lock-in period for HDFC ELSS Tax Saver Fund Direct Plan Growth?</button>
-      <button onclick="ask(this.dataset.q)" data-q="What is the minimum SIP for HDFC Mid Cap Fund Direct Growth?">What is the minimum SIP for HDFC Mid Cap Fund Direct Growth?</button>
+      <button data-q="What is the expense ratio of HDFC Large Cap Fund Direct Growth?">What is the expense ratio of HDFC Large Cap Fund Direct Growth?</button>
+      <button data-q="What is the lock-in period for HDFC ELSS Tax Saver Fund Direct Plan Growth?">What is the lock-in period for HDFC ELSS Tax Saver Fund Direct Plan Growth?</button>
+      <button data-q="What is the minimum SIP for HDFC Mid Cap Fund Direct Growth?">What is the minimum SIP for HDFC Mid Cap Fund Direct Growth?</button>
     </div>
     <div id="messages"></div>
-    <form onsubmit="event.preventDefault();ask(document.querySelector('input').value)"><input aria-label="Question" placeholder="Ask a factual question about the listed HDFC schemes..."><button class="send" type="submit">↑</button></form>
+    <form><input aria-label="Question" placeholder="Ask a factual question about the listed HDFC schemes..."><button class="send" type="submit">↑</button></form>
     <p class="disclaimer">Facts-only. No investment advice.</p>
   </main>
   <script>
-    const sources={
-      large:{name:'HDFC Large Cap Fund Direct Growth',url:'https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth',expense:'1.00%',exitLoad:'Exit load of 1% if redeemed within 1 year',sip:'₹100',manager:'Rahul Baijal',risk:'Very High Risk',benchmark:'NIFTY 100 Total Return Index'},
-      flexi:{name:'HDFC Flexi Cap Direct Plan Growth',url:'https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth',expense:'0.74%',exitLoad:'Exit load of 1% if redeemed within 1 year',sip:'₹100',manager:'Amit Ganatra',risk:'Very High Risk',benchmark:'NIFTY 500 Total Return Index'},
-      elss:{name:'HDFC ELSS Tax Saver Fund Direct Plan Growth',url:'https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth',expense:'1.18%',exitLoad:'Nil',sip:'₹500',manager:'Amar Kalkundrikar',risk:'Very High Risk',benchmark:'NIFTY 500 Total Return Index',lock:'ELSS • 3Y Lock-in'},
-      mid:{name:'HDFC Mid Cap Fund Direct Growth',url:'https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth',expense:'0.73%',exitLoad:'Exit load of 1% if redeemed within 1 year',sip:'₹100',manager:'Chirag Setalvad',risk:'Very High Risk',benchmark:'NIFTY Midcap 150 Total Return Index'}
-    };
-    function detectScheme(q){const s=q.toLowerCase();if(s.includes('large cap'))return sources.large;if(s.includes('flexi cap'))return sources.flexi;if(s.includes('elss')||s.includes('tax saver'))return sources.elss;if(s.includes('mid cap'))return sources.mid;if(!/large|flexi|elss|tax saver|mid cap/.test(s)){const top=['expense','exit load','minimum sip','riskometer','benchmark','fund manager','lock'];if(top.some(x=>s.includes(x)))return sources.mid}return null}
-    function answerQuestion(q){const s=q.toLowerCase();if(/pan|aadhaar|otp|email|phone|account number/.test(s))return "Please don't share PAN, Aadhaar, account numbers, OTPs, emails, or phone — I can't accept or store them. I can answer factual questions about the listed HDFC Mutual Fund schemes using official Groww pages.";if(/buy|sell|should i invest|portfolio|best fund|better fund|recommend/.test(s))return "I can only share facts from official Groww pages and can't give investment advice or recommendations. For general investor education, see: <a href='https://groww.in/mutual-funds/amc/hdfc-mutual-funds' target='_blank'>official page</a>. Facts-only. No investment advice.";if(/joke|weather|capital of|president|prime minister|football/.test(s))return "I'm a facts-only assistant for the listed HDFC Mutual Fund schemes. Try asking about expense ratio, exit load, minimum SIP, lock-in, riskometer, benchmark, or fund manager. Facts-only. No investment advice.";if(/fund managers|who are.*managers|all schemes|listed schemes|multiple.*managers/.test(s)){const entries=Object.values(sources).map(f=>`${f.name} — ${f.manager} (<a href='${f.url}' target='_blank'>[Source]</a>)`).join('; ');return `Fund managers: ${entries}.<br><br>Last updated from sources: 2026-12-25`};const scheme=detectScheme(q);if(!scheme)return "Please name one of the four schemes: HDFC Large Cap, Flexi Cap, ELSS Tax Saver, or Mid Cap. I can then answer from the approved Groww page.";let fact='',date='2026-12-25';if(/expense/.test(s))fact=`${scheme.name} — Expense ratio: ${scheme.expense}.`;else if(/exit load/.test(s))fact=`${scheme.name} — Exit load: ${scheme.exitLoad}.`;else if(/minimum sip|\bsip\b/.test(s))fact=`${scheme.name} — Minimum SIP: ${scheme.sip}.`;else if(/lock.?in/.test(s)&&scheme.lock)fact=`${scheme.name} — Lock-in: ${scheme.lock}.`;else if(/riskometer|risk level/.test(s))fact=`${scheme.name} — Riskometer: ${scheme.risk}.`;else if(/benchmark/.test(s))fact=`${scheme.name} — Fund benchmark: ${scheme.benchmark}.`;else if(/fund manager|manager name|who manages/.test(s))fact=`${scheme.name} — Fund manager: ${scheme.manager}.`;if(!fact)return "I couldn't find that in the approved HDFC Mutual Fund pages I can use. You can check the official page here: <a href='https://groww.in/mutual-funds/amc/hdfc-mutual-funds' target='_blank'>official page</a>. Facts-only. No investment advice.";return `${fact} <a href='${scheme.url}' target='_blank'>[Source]</a><br><br>Last updated from sources: ${date}`}
-    function ask(question){if(!question.trim())return;const input=document.querySelector('input');input.value='';const messages=document.getElementById('messages');messages.insertAdjacentHTML('beforeend','<div class="message user"></div>');messages.lastElementChild.textContent=question;const waiting=document.createElement('div');waiting.className='message assistant';waiting.innerHTML=answerQuestion(question);messages.appendChild(waiting);messages.scrollTop=messages.scrollHeight}
+    const messages = document.getElementById('messages');
+    const input = document.querySelector('input');
+    function addMessage(text, kind) {
+      const node = document.createElement('div');
+      node.className = `message ${kind}`;
+      node.textContent = text;
+      messages.appendChild(node);
+      messages.scrollTop = messages.scrollHeight;
+      return node;
+    }
+    async function ask(question) {
+      const q = String(question || '').trim();
+      if (!q) return;
+      input.value = '';
+      addMessage(q, 'user');
+      const reply = addMessage('Checking the approved source…', 'assistant');
+      try {
+        const response = await fetch('/api/ask', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question: q})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'The request failed. Please try again.');
+        reply.textContent = data.answer || 'I could not find an answer in the approved sources.';
+        if (data.citation_url) {
+          const link = document.createElement('a');
+          link.href = data.citation_url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = ' [Source]';
+          reply.appendChild(link);
+        }
+        if (data.last_updated) {
+          const updated = document.createElement('div');
+          updated.textContent = `Last updated from sources: ${data.last_updated}`;
+          updated.style.marginTop = '12px';
+          reply.appendChild(updated);
+        }
+      } catch (error) {
+        reply.textContent = error.message || 'Could not reach the assistant. Please try again.';
+      }
+    }
+    document.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      ask(input.value);
+    });
+    document.querySelectorAll('.examples button').forEach(button => {
+      button.addEventListener('click', () => ask(button.dataset.q));
+    });
   </script>
 </body>
 </html>
