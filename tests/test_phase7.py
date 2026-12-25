@@ -110,7 +110,8 @@ def test_example_button_answers_once_and_renders_citation_and_last_updated(monke
     rendered_markdown = _all_markdown(at)
     assert "Facts-only refusal." in rendered_markdown
     assert EXAMPLES[1] in rendered_markdown
-    assert "expense ratio of 1.00%" not in rendered_markdown
+    assert "expense ratio of 1.00%" in rendered_markdown
+    assert rendered_markdown.count(EXAMPLES[0]) == 1
 
 
 def test_chat_input_refusal_is_rendered_clearly(monkeypatch):

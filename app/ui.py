@@ -175,7 +175,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    st.caption(WELCOME)
+    st.markdown(WELCOME)
 
     cols = st.columns(3)
     for index, (col, example) in enumerate(zip(cols, EXAMPLES)):
@@ -224,7 +224,7 @@ def main() -> None:
         for pair in chat_pairs:
             with st.chat_message("user"):
                 st.write(pair["question"])
-            with st.chat_message("assistant", avatar="G"):
+            with st.chat_message("assistant"):
                 st.markdown(pair["answer"])
 
     st.divider()
