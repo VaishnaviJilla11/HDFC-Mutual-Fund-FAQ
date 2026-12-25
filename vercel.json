@@ -1,4 +1,3 @@
 {
-  "installCommand": "python -m pip install -r requirements-vercel.txt",
-  "outputDirectory": "public"
+  "installCommand": "python -m pip install -r requirements-vercel.txt"
 }
