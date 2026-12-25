@@ -262,6 +262,18 @@ variables.
 - Live mode: `python -m groww_faq.cli evaluate` uses the configured provider from
   `.env`; the report is marked `mode: "live_llm"` / `llm_live: true`.
 
+### Vercel serverless deployment
+
+The repository includes `api/index.py` and `vercel.json` for a lightweight FastAPI
+serverless entry point. In Vercel Project Settings, add:
+
+- `GROQ_API_KEY` — Groq API key
+- `GROQ_MODEL_ID` — for example `qwen/qwen3.8-27b`
+
+Redeploy after adding the variables. Without Groq, the API uses deterministic
+fact chunks from `data/phase2_chunking/chunks.jsonl` for common facts and returns
+safe unavailable/not-found responses for unsupported queries.
+
 Latest live evaluation run (Groq; see
 `data/phase7_evaluation/eval_results.json`):
 
