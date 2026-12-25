@@ -180,7 +180,7 @@ Notes:
 | Phase | Module(s) | Artifacts |
 |---|---|---|
 | P1 Loading | `src/groww_faq/ingestion/fetcher.py` | `data/phase1_loading/raw_html/<source_id>.html`, `extracted_text/<source_id>.txt`, `documents.jsonl`; `data/sources.csv`; `data/manifest.json` |
-| P2 Chunking | `src/groww_faq/ingestion/chunker.py` | `data/phase2_chunking/chunks.jsonl`, `chunks_preview.md` (97 fact chunks across 5 sources) |
+| P2 Chunking | `src/groww_faq/ingestion/chunker.py` | `data/phase2_chunking/chunks.jsonl`, `chunks_preview.md` (101 fact chunks across 5 sources in the committed snapshot) |
 | P3 Embeddings | `src/groww_faq/ingestion/embedder.py` | `data/phase3_embeddings/embeddings.npy` (N x 384), `embedding_records.jsonl`, `embedding_manifest.json` |
 | P4 Vector store | `src/groww_faq/ingestion/vector_store.py`, `pipeline.py` | `data/phase4_vectorstore/chroma/` (collection `groww_mf_faq`, cosine) |
 | P5 Retrieval | `src/groww_faq/retrieval/query_analysis.py`, `retriever.py` | `data/phase5_retrieval/retrieval_log.jsonl` (sanitized query preview, hints, matches/scores, gate result, selected context) |
@@ -264,15 +264,13 @@ variables.
 
 ### Vercel serverless deployment
 
-The repository includes `api/index.py` and `vercel.json` for a lightweight FastAPI
-serverless entry point. In Vercel Project Settings, add:
-
-- `GROQ_API_KEY` — Groq API key
-- `GROQ_MODEL_ID` — for example `qwen/qwen3.8-27b`
-
-Redeploy after adding the variables. Without Groq, the API uses deterministic
-fact chunks from `data/phase2_chunking/chunks.jsonl` for common facts and returns
-safe unavailable/not-found responses for unsupported queries.
+The repository includes `api/index.py`, `api/ask.py`, and `vercel.json` for a
+lightweight FastAPI serverless entry point. The serverless API uses the same PII
+and intent guardrails as the local service, then answers only when a stored chunk
+has an exact fact-label match. It returns a single allowlisted citation and the
+chunk's fetch date. It does not download the embedding model, access local Chroma,
+or call an LLM; unsupported or multi-scheme queries fail closed. Install the
+project and `requirements-vercel.txt` through the checked-in Vercel install command.
 
 Latest live evaluation run (Groq; see
 `data/phase7_evaluation/eval_results.json`):
@@ -336,16 +334,21 @@ Additional evaluation outputs: `data/phase7_evaluation/golden_set.jsonl`,
   generic selectors; a site redesign can drop or mislabel facts until selectors are
   retuned and ingestion is re-run.
 - **Prototype-grade security:** Local Streamlit app with no authentication or
-  multi-user isolation; Streamlit keeps only the latest safe question/answer in
-  in-memory session state. No secrets are stored in the repo; `.env` is gitignored.
-  This is not a hardened internet-facing service.
+  multi-user isolation; the current browser session keeps its safe question/answer
+  history in memory until the session ends. PII-bearing questions are replaced by
+  a generic withheld message before entering chat history. No secrets are stored
+  in the repo; `.env` is gitignored. This is not a hardened internet-facing service.
 - **Ambiguous queries:** With no scheme named (e.g., "What is the expense ratio?"),
   the assistant answers from the top retrieved chunk and names its scheme context
   rather than asking a clarifying question.
-- **Evaluation mode:** The committed evaluation was run with the deterministic
-  mock-LLM provider (`mock_llm`). It validates retrieval, guardrails, validation,
-  rendering, and logging end-to-end, but not live-LLM generation quality. The
-  documented Groq model ID must be confirmed against the live account.
+- **Multi-scheme fund-manager queries:** The assistant asks users to narrow these
+  requests to one scheme, because each manager fact comes from a different scheme
+  page and one citation cannot support the combined answer.
+- **Evaluation mode:** The committed report is a live Groq run using
+  `qwen/qwen3.8-27b` (see the mode, provider, and model fields in
+  `data/phase7_evaluation/eval_results.json`). The deterministic
+  `evaluate --mock-llm` mode remains available for repeatable local evaluation and
+  does not measure live-LLM answer quality.
 - **Refusal link fallbacks:** `guardrails.education_url` and
   `guardrails.factsheet_url_template` are empty, so refusals link to the AMC
   overview (or the detected scheme page for single-scheme performance queries)

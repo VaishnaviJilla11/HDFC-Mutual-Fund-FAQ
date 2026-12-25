@@ -921,7 +921,7 @@ def test_factual_answer_is_grounded_cited_rendered_and_logged(tmp_path):
     assert record["timestamp"].endswith("Z")
 
 
-def test_plural_fund_manager_query_lists_all_four_schemes(tmp_path):
+def test_plural_fund_manager_query_requests_one_scheme_for_single_citation(tmp_path):
     cfg = _make_cfg(tmp_path)
     _write_embedding_manifest(tmp_path, cfg)
 
@@ -965,13 +965,10 @@ def test_plural_fund_manager_query_lists_all_four_schemes(tmp_path):
         request_id="req_multi_managers",
     )
 
-    assert answer.route == "answer"
-    assert "Rahul Baijal" in answer.body
-    assert "Amit Ganatra" in answer.body
-    assert "Amar Kalkundrikar" in answer.body
-    assert "Chirag Setalvad" in answer.body
-    assert answer.rendered.count("Source") == 4
-    assert len(answer.retrieved_chunk_ids) == 4
+    assert answer.route == "refusal"
+    assert answer.refusal_kind == "multi_scheme_single_citation"
+    assert "one scheme at a time" in answer.rendered
+    assert "Source" not in answer.rendered
 
 
 def test_provider_exception_is_retried_once_then_succeeds(tmp_path):

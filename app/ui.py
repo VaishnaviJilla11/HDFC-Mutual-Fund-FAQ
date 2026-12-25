@@ -6,15 +6,14 @@ or:
     python -m groww_faq.cli ui
 
 The UI is intentionally minimal: welcome line, three example factual
-questions, a single question input, the latest answer/refusal rendered from the
-Phase 6 service, and the persistent disclaimer "Facts-only. No investment
-advice.". It stores only the latest safe question/answer in Streamlit's
-in-memory session state and never adds fields for personal identifiers.
+questions, a single question input, the answer history rendered from the Phase 6
+service, and the persistent disclaimer "Facts-only. No investment advice.".
+Safe question/answer history stays in Streamlit's in-memory session state;
+PII-bearing questions are replaced before they enter that history.
 """
 
 from __future__ import annotations
 
-import base64
 from pathlib import Path
 
 import streamlit as st
@@ -68,118 +67,13 @@ def _answer(question: str):
 def main() -> None:
     st.set_page_config(page_title=f"Groww {TITLE}", page_icon=str(LOGO_PATH), layout="wide")
     _init_state()
-
-    st.markdown(
-        """
-        <style>
-        :root {
-            --groww-green: #00b386;
-            --groww-green-dark: #078b70;
-            --groww-ink: #1b2b28;
-            --groww-muted: #63756f;
-            --groww-line: #dfe8e5;
-            --groww-surface: #f6faf8;
-        }
-        [data-testid="stAppViewContainer"] {
-            background: linear-gradient(180deg, #f8fbf9 0%, #ffffff 58%);
-            color: var(--groww-ink);
-        }
-        [data-testid="stHeader"] { background: #ffffff; border-bottom: 1px solid var(--groww-line); }
-        [data-testid="stToolbar"] { right: 1rem; }
-        [data-testid="stMainBlockContainer"] {
-            max-width: 900px;
-            padding-top: 2rem;
-            padding-bottom: 7.5rem;
-        }
-        h1 {
-            color: var(--groww-ink);
-            font-size: 2rem;
-            letter-spacing: 0;
-            margin-bottom: 0.35rem;
-        }
-        [data-testid="stButton"] button {
-            min-height: 72px;
-            border: 1px solid var(--groww-line);
-            border-radius: 8px;
-            background: #ffffff;
-            color: var(--groww-ink);
-            text-align: left;
-            box-shadow: 0 2px 8px rgba(27, 43, 40, 0.04);
-            white-space: normal;
-            line-height: 1.25;
-        }
-        [data-testid="stButton"] button:hover {
-            border-color: var(--groww-green);
-            color: var(--groww-green-dark);
-            background: var(--groww-surface);
-        }
-        [data-testid="stChatInput"] {
-            border: 1px solid var(--groww-line);
-            border-radius: 24px;
-            background: #ffffff;
-            box-shadow: 0 8px 28px rgba(27, 43, 40, 0.10);
-        }
-        [data-testid="stChatInput"]:focus-within {
-            border-color: var(--groww-green);
-            box-shadow: 0 0 0 2px rgba(0, 179, 134, 0.10);
-        }
-        [data-testid="stChatMessage"] {
-            border: none;
-            border-radius: 12px;
-            background: transparent;
-            padding-top: 0.35rem;
-            padding-bottom: 0.35rem;
-        }
-        [data-testid="stChatMessageAvatarUser"] {
-            background: #eef7f3;
-            color: var(--groww-green-dark);
-        }
-        [data-testid="stChatMessageAvatarAssistant"] {
-            background: var(--groww-green);
-        }
-        [data-testid="stChatMessage"] [data-testid="stChatMessageContent"] {
-            color: var(--groww-ink);
-        }
-        [data-testid="stCaptionContainer"] { color: var(--groww-muted); }
-        hr { border-color: var(--groww-line); }
-        .groww-brand-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            min-height: 64px;
-            margin: 0 0 12px 0;
-        }
-        .groww-brand-header img {
-            width: 108px;
-            height: auto;
-            flex: 0 0 108px;
-        }
-        .groww-brand-title {
-            color: var(--groww-ink);
-            font-size: 1.28rem;
-            font-weight: 700;
-            line-height: 1.2;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    logo_bytes = LOGO_PATH.read_bytes()
-    logo_uri = "data:image/webp;base64," + base64.b64encode(logo_bytes).decode("ascii")
-    st.markdown(
-        f'<div class="groww-brand-header">'
-        f'<img src="{logo_uri}" alt="Groww">'
-        f'<div class="groww-brand-title">{TITLE}</div>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
-
+    st.image(str(LOGO_PATH), width=108, alt="Groww logo")
+    st.title(TITLE)
     st.markdown(WELCOME)
 
     cols = st.columns(3)
     for index, (col, example) in enumerate(zip(cols, EXAMPLES)):
-        if col.button(example, key=f"example_question_{index}", use_container_width=True):
+        if col.button(example, key=f"example_question_{index}"):
             st.session_state.pending_question = example
 
     typed_question = st.chat_input(CHAT_PLACEHOLDER)

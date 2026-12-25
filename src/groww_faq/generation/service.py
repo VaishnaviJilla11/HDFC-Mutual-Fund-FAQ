@@ -441,8 +441,8 @@ def answer_question(
     preferred_labels = set(retrieval.hints.preferred_fact_labels)
     top_match = selected[0] if selected else None
 
-    # Multi-scheme manager questions need all matching manager chunks, not one
-    # top result. Keep single-scheme answers on the exact-fact path below.
+    # One citation must support the full answer. Fund-manager facts live on
+    # separate scheme pages, so an all-schemes answer cannot meet that contract.
     manager_query = "fund_manager" in preferred_labels
     lower_question = sanitized_query.lower()
     plural_manager_query = manager_query and any(
@@ -450,106 +450,44 @@ def answer_question(
         for term in ("who are", "fund managers", "all schemes", "all funds", "multiple", "listed schemes")
     )
     if plural_manager_query:
-        manager_chunks: list[Any] = []
-        chunks_path = root / cfg["paths"].get("phase2_dir", "data/phase2_chunking") / "chunks.jsonl"
-        if chunks_path.exists():
-            try:
-                for line in chunks_path.read_text(encoding="utf-8").splitlines():
-                    chunk = json.loads(line)
-                    if chunk.get("fact_label") == "fund_manager":
-                        manager_chunks.append(chunk)
-            except (OSError, json.JSONDecodeError):
-                manager_chunks = []
-        if not manager_chunks:
-            manager_chunks = [match for match in selected if match.fact_label == "fund_manager"]
-
-        if manager_chunks:
-            manager_chunks = sorted(manager_chunks, key=lambda chunk: (
-                str(chunk["scheme_name"] if isinstance(chunk, dict) else chunk.scheme_name)
-            ))
-            parts = []
-            for chunk in manager_chunks:
-                if isinstance(chunk, dict):
-                    scheme_name = str(chunk["scheme_name"])
-                    manager_text = str(chunk["text"])
-                    source_url = str(chunk["source_url"])
-                    fetched_at = str(chunk["fetched_at"])
-                    chunk_id = str(chunk["chunk_id"])
-                else:
-                    scheme_name = chunk.scheme_name
-                    manager_text = chunk.text
-                    source_url = chunk.source_url
-                    fetched_at = chunk.fetched_at
-                    chunk_id = chunk.chunk_id
-                manager_name = manager_text.rsplit(":", 1)[-1].strip().rstrip(".")
-                parts.append(
-                    f"{scheme_name} — {manager_name}"
-                    f" ([Source]({source_url}))"
-                )
-            body = "Fund managers: " + "; ".join(parts) + "."
-            first_url = str(manager_chunks[0]["source_url"] if isinstance(manager_chunks[0], dict) else manager_chunks[0].source_url)
-            updated_dates = sorted({
-                str(chunk["fetched_at"][:10] if isinstance(chunk, dict) else chunk.fetched_at[:10])
-                for chunk in manager_chunks
-            })
-            last_updated = updated_dates[-1] if len(updated_dates) == 1 else ""
-            rendered = body
-            if last_updated:
-                rendered += f"\n\nLast updated from sources: {last_updated}"
-            manager_ids = [
-                str(chunk["chunk_id"] if isinstance(chunk, dict) else chunk.chunk_id)
-                for chunk in manager_chunks
-            ]
-            latency = elapsed_ms()
-            validation = ValidationResult(
-                valid=True,
-                checks={"retrieval_gate_passed": True, "multi_manager_grounding": True},
-                errors=[],
-                sanitized_answer=body,
-                citation_url=first_url,
-                last_updated=last_updated,
-                sentence_count=1,
-            )
-            log_record(
-                {
-                    "request_id": request_id,
-                    "timestamp": _now_iso(),
-                    "provider": active_provider,
-                    "model": configured_model,
-                    "temperature": temp,
-                    "query_preview": query_preview,
-                    "intent": intent,
-                    "retrieved_chunk_ids": manager_ids,
-                    "candidate_chunk_ids": candidate_ids,
-                    "raw_llm_text": None,
-                    "parsed": None,
-                    "validation": _validation_log(validation),
-                    "final_route": "answer",
-                    "refusal_kind": "",
-                    "final_rendered": rendered,
-                    "citation_url": first_url,
-                    "last_updated": last_updated,
-                    "latency_ms": latency,
-                    "provider_latency_ms": 0,
-                    "provider_attempts": 0,
-                    "usage": None,
-                }
-            )
-            return Answer(
-                route="answer",
-                body=body,
-                rendered=rendered,
-                citation_url=first_url,
-                last_updated=last_updated,
-                intent=intent,
-                refusal_kind="",
-                request_id=request_id,
-                provider=active_provider,
-                model=configured_model,
-                latency_ms=latency,
-                retrieved_chunk_ids=manager_ids,
-                validation=validation,
-            )
+        body = "Please ask about one scheme at a time so I can cite the page that supports the answer."
+        latency = elapsed_ms()
+        log_record(
+            {
+                "request_id": request_id,
+                "timestamp": _now_iso(),
+                "provider": active_provider,
+                "model": configured_model,
+                "temperature": temp,
+                "query_preview": query_preview,
+                "intent": intent,
+                "retrieved_chunk_ids": retrieved_ids,
+                "candidate_chunk_ids": candidate_ids,
+                "raw_llm_text": None,
+                "parsed": None,
+                "validation": {
+                    "valid": True,
+                    "checks": {"single_source_answer": False},
+                    "errors": ["A multi-scheme answer would require multiple citations."],
+                },
+                "final_route": "refusal",
+                "refusal_kind": "multi_scheme_single_citation",
+                "final_rendered": body,
+                "latency_ms": latency,
+            }
+        )
+        return Answer(
+            route="refusal",
+            body=body,
+            rendered=body,
+            intent=intent,
+            refusal_kind="multi_scheme_single_citation",
+            request_id=request_id,
+            provider=active_provider,
+            model=configured_model,
+            latency_ms=latency,
+            retrieved_chunk_ids=retrieved_ids,
+        )
     if (
         top_match is not None
         and top_match.fact_label in preferred_labels
