@@ -921,6 +921,59 @@ def test_factual_answer_is_grounded_cited_rendered_and_logged(tmp_path):
     assert record["timestamp"].endswith("Z")
 
 
+def test_plural_fund_manager_query_lists_all_four_schemes(tmp_path):
+    cfg = _make_cfg(tmp_path)
+    _write_embedding_manifest(tmp_path, cfg)
+
+    managers = FakeCollection(
+        {"__default__": [
+            _item("manager-large", LARGE_SCHEME, "fund_manager", 0.91,
+                  text="HDFC Large Cap Fund Direct Growth — Fund manager: Rahul Baijal."),
+            _item("manager-flexi", FLEXI_SCHEME, "fund_manager", 0.90,
+                  text="HDFC Flexi Cap Direct Plan Growth — Fund manager: Amit Ganatra."),
+            _item("manager-elss", ELSS_SCHEME, "fund_manager", 0.89,
+                  text="HDFC ELSS Tax Saver Fund Direct Plan Growth — Fund manager: Amar Kalkundrikar."),
+            _item("manager-mid", MID_SCHEME, "fund_manager", 0.88,
+                  text="HDFC Mid Cap Fund Direct Growth — Fund manager: Chirag Setalvad."),
+        ]}
+    )
+    chunks_dir = tmp_path / "data" / "phase2_chunking"
+    chunks_dir.mkdir(parents=True, exist_ok=True)
+
+    source_items = []
+    for item in managers.responses["__default__"]:
+        chunk_id, text, metadata, score = item
+        source_items.append({
+            "chunk_id": chunk_id,
+            "scheme_name": metadata["scheme_name"],
+            "fact_label": metadata["fact_label"],
+            "text": text,
+            "source_url": metadata["source_url"],
+            "fetched_at": metadata["fetched_at"],
+        })
+    (chunks_dir / "chunks.jsonl").write_text(
+        "".join(json.dumps(item) + "\n" for item in source_items), encoding="utf-8"
+    )
+
+    answer = answer_question(
+        "Who are the fund managers of all HDFC Mutual Fund schemes?",
+        cfg=cfg,
+        root=tmp_path,
+        embedder=FakeEmbedder(cfg["embedding"]["model_name"]),
+        collection=managers,
+        provider=FakeProvider(),
+        request_id="req_multi_managers",
+    )
+
+    assert answer.route == "answer"
+    assert "Rahul Baijal" in answer.body
+    assert "Amit Ganatra" in answer.body
+    assert "Amar Kalkundrikar" in answer.body
+    assert "Chirag Setalvad" in answer.body
+    assert answer.rendered.count("Source") == 4
+    assert len(answer.retrieved_chunk_ids) == 4
+
+
 def test_provider_exception_is_retried_once_then_succeeds(tmp_path):
     cfg = _make_cfg(tmp_path)
     _write_embedding_manifest(tmp_path, cfg)
