@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.streamlit/
+.agents/
+.claude/
+src/groww_faq_rag.egg-info/
+# Keep docs and generated data artifacts inspectable; ignore bulky artifacts by default
+data/phase1_loading/raw_html/*.html
+data/phase4_vectorstore/chroma/*

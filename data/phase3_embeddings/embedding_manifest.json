@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "timestamp": "2026-12-25T09:06:47Z",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "normalize_embeddings": true,
+  "dimension": 384,
+  "dtype": "float32",
+  "chunk_count": 101,
+  "chunks_content_hash": "d934793407ec54ee8c406b6fd8bbdf5d499f65f30b6d9b6b80dc5d5570f99e5f",
+  "batch_size": 32,
+  "device": "cpu",
+  "duration_seconds": 1.835
+}

@@ -1,0 +1,97 @@
+Groww Mutual Fund FAQ Assistant — Problem Statement
+===================================================
+
+We are using the Groww app to build a small FAQ assistant that answers facts
+about mutual fund schemes — e.g., expense ratio, exit load, minimum SIP,
+lock-in (ELSS), riskometer, benchmark, and how to download statements — using
+only official public pages. Every answer must include one source link.
+No advice.
+
+
+WHO THIS HELPS
+--------------
+Retail users comparing schemes; support/content teams answering repetitive
+mutual fund questions.
+
+
+WHAT YOU MUST BUILD
+-------------------
+
+Data — Scrape and store these 5 pages only (do not scrape links internal to
+these pages):
+
+1. AMC overview — HDFC Mutual Fund
+   https://groww.in/mutual-funds/amc/hdfc-mutual-funds
+2. Large Cap — HDFC Large Cap Fund Direct Growth
+   https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth
+3. Flexi Cap — HDFC Flexi Cap Direct Plan Growth
+   https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth
+4. ELSS (tax saver) — HDFC ELSS Tax Saver Fund Direct Plan Growth
+   https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth
+5. Mid Cap — HDFC Mid Cap Fund Direct Growth
+   https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth
+
+FAQ assistant (working prototype):
+- Answers factual queries only (e.g., "Expense ratio of ?", "ELSS lock-in?",
+  "Minimum SIP?", "Exit load?", "Riskometer/benchmark?", "How to download
+  capital-gains statement?").
+- Shows one clear citation link in every answer.
+- Refuses opinionated/portfolio questions (e.g., "Should I buy/sell?") with a
+  polite, facts-only message and a relevant educational link.
+- Tiny UI: welcome line + 3 example questions and a note:
+  "Facts-only. No investment advice."
+
+
+KEY CONSTRAINTS
+---------------
+- Public sources only. No screenshots of the app back-end; no third-party blogs
+  as sources.
+- No PII. Do not accept/store PAN, Aadhaar, account numbers, OTPs, emails, or
+  phone numbers.
+- No performance claims. Do not compute/compare returns; link to the official
+  factsheet if asked.
+- Clarity & transparency. Keep answers ≤3 sentences; add
+  "Last updated from sources: ".
+
+
+WHAT TO SUBMIT (DELIVERABLES)
+-----------------------------
+- Working prototype link (app/notebook) or a ≤3-min demo video if hosting
+  isn't possible.
+- Source list (CSV/MD) of the 15–25 URLs you used.
+- README with setup steps, scope (AMC + schemes), and known limits.
+- Sample Q&A file (5–10 queries with the assistant's answers + links).
+- Disclaimer snippet used in your UI (facts-only, no advice).
+
+
+SKILLS BEING TESTED
+-------------------
+- W1 — Thinking Like a Model: identify the exact fact asked; decide answer vs.
+  refuse.
+- W2 — LLMs & Prompting: instruction style, concise phrasing, polite
+  safe-refusals, citation wording.
+- W3 — RAGs (only): small-corpus retrieval with accurate citations from
+  AMC/SEBI/AMFI pages.
+
+
+RAG DEMO & PHASED IMPLEMENTATION
+--------------------------------
+This is a demo of RAG, so each stage's data must be stored explicitly so it can
+be shown. Implement it in a phase-wise manner:
+
+1. Data Loading
+2. Data Chunking
+   - Use a chunking strategy based on the data; an AI coding agent can decide
+     the chunking strategy.
+3. Data Embedding
+   - Embedding model: sentence-transformers/all-MiniLM-L6-v2
+4. Vector DB
+   - We are using ChromaDB for this exercise.
+   - Keep these settings in a config file so they can be changed.
+5. Data Retrieval
+   - Embedding model: same as the one used for data ingestion.
+   - Vector DB: same as data ingestion.
+6. LLM Model
+   - Groq — API keys.
+   - Model: qwen/qwen3.8-27b; take the model ID from the .env file.
+   - Other providers: Gemini, OpenAI, Anthropic, Mistral.

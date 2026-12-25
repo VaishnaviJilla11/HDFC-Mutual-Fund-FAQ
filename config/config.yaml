@@ -1,0 +1,73 @@
+app:
+  answer_max_sentences: 3
+  disclaimer: "Facts-only. No investment advice."
+  last_updated_prefix: "Last updated from sources:"
+
+sources:
+  allowlist_file: "config/sources.yaml"
+  follow_internal_links: false
+  request_timeout_seconds: 20
+  max_retries: 2
+  user_agent: "GrowwFaqRagDemo/1.0 (educational prototype)"
+
+chunking:
+  strategy: "structure_aware_fact"
+  max_tokens: 300          # approximate, 1 token ≈ 4 chars
+  overlap_tokens: 40
+  min_chunk_chars: 40
+  fallback_strategy: "heading_recursive"
+
+embedding:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  normalize_embeddings: true
+  batch_size: 32
+  device: "cpu"
+
+vector_store:
+  provider: "chromadb"
+  persist_directory: "data/phase4_vectorstore/chroma"
+  collection_name: "groww_mf_faq"
+  distance: "cosine"
+
+retrieval:
+  top_k: 5
+  max_context_chunks: 4
+  similarity_threshold: 0.40  # tuned from 0.35 using golden-like retrieval probes
+  enable_metadata_filter: true
+
+llm:
+  provider: "groq"                 # groq | gemini | openai | anthropic | mistral
+  temperature: 0.0
+  max_output_tokens: 220
+  providers:
+    groq:
+      model_env_var: "GROQ_MODEL_ID"
+      api_key_env_var: "GROQ_API_KEY"
+    gemini:
+      model_env_var: "GEMINI_MODEL_ID"
+      api_key_env_var: "GEMINI_API_KEY"
+    openai:
+      model_env_var: "OPENAI_MODEL_ID"
+      api_key_env_var: "OPENAI_API_KEY"
+    anthropic:
+      model_env_var: "ANTHROPIC_MODEL_ID"
+      api_key_env_var: "ANTHROPIC_API_KEY"
+    mistral:
+      model_env_var: "MISTRAL_MODEL_ID"
+      api_key_env_var: "MISTRAL_API_KEY"
+
+guardrails:
+  # Fill these with approved official educational/factsheet links chosen by the team.
+  # If empty, refusal templates fall back to the AMC overview page URL from sources.yaml.
+  education_url: ""
+  factsheet_url_template: ""
+
+paths:
+  data_dir: "data"
+  phase1_dir: "data/phase1_loading"
+  phase2_dir: "data/phase2_chunking"
+  phase3_dir: "data/phase3_embeddings"
+  phase4_dir: "data/phase4_vectorstore"
+  phase5_dir: "data/phase5_retrieval"
+  phase6_dir: "data/phase6_generation"
+  phase7_dir: "data/phase7_evaluation"

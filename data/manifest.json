@@ -1,0 +1,409 @@
+{
+  "last_run": {
+    "phase": "ingest",
+    "timestamp": "2026-12-25T09:06:49Z",
+    "status": "ok",
+    "duration_seconds": 4.391
+  },
+  "loading": {
+    "status": "ok",
+    "timestamp": "2026-12-25T09:06:47Z",
+    "source_count": 5,
+    "ok_count": 5,
+    "failed_count": 0,
+    "sources": [
+      {
+        "source_id": "hdfc-large-cap-direct-growth",
+        "url": "https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth",
+        "status": "ok",
+        "http_status": 200,
+        "char_count": 11510,
+        "content_sha256": "393c60164a4a83674d72beb778220da618671fa254bde4e06b1f3b1a6ff2f965",
+        "raw_html_path": "data/phase1_loading/raw_html/hdfc-large-cap-direct-growth.html",
+        "extracted_text_path": "data/phase1_loading/extracted_text/hdfc-large-cap-direct-growth.txt"
+      },
+      {
+        "source_id": "hdfc-flexi-cap-direct-growth",
+        "url": "https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth",
+        "status": "ok",
+        "http_status": 200,
+        "char_count": 14194,
+        "content_sha256": "9027d0c3982bf1bfe4925cf34c79182ff2c23ef8849bcc9cc288d427bfcc2fe6",
+        "raw_html_path": "data/phase1_loading/raw_html/hdfc-flexi-cap-direct-growth.html",
+        "extracted_text_path": "data/phase1_loading/extracted_text/hdfc-flexi-cap-direct-growth.txt"
+      },
+      {
+        "source_id": "hdfc-elss-tax-saver-direct-growth",
+        "url": "https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth",
+        "status": "ok",
+        "http_status": 200,
+        "char_count": 9881,
+        "content_sha256": "d8921f1f1bb8249123d94785230b46dc771e7e84ba2d21c915908280615e5487",
+        "raw_html_path": "data/phase1_loading/raw_html/hdfc-elss-tax-saver-direct-growth.html",
+        "extracted_text_path": "data/phase1_loading/extracted_text/hdfc-elss-tax-saver-direct-growth.txt"
+      },
+      {
+        "source_id": "hdfc-mid-cap-direct-growth",
+        "url": "https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth",
+        "status": "ok",
+        "http_status": 200,
+        "char_count": 13246,
+        "content_sha256": "9786d369d5b06fef46bc14e807c3c3ea33942fc5ffe42ccdc09ca89eab134c67",
+        "raw_html_path": "data/phase1_loading/raw_html/hdfc-mid-cap-direct-growth.html",
+        "extracted_text_path": "data/phase1_loading/extracted_text/hdfc-mid-cap-direct-growth.txt"
+      },
+      {
+        "source_id": "hdfc-mf-amc-overview",
+        "url": "https://groww.in/mutual-funds/amc/hdfc-mutual-funds",
+        "status": "ok",
+        "http_status": 200,
+        "char_count": 14628,
+        "content_sha256": "5201ec0ee6e6afcbfafe1b78345d7c7d928a053784ce68b993006ff73dc209a2",
+        "raw_html_path": "data/phase1_loading/raw_html/hdfc-mf-amc-overview.html",
+        "extracted_text_path": "data/phase1_loading/extracted_text/hdfc-mf-amc-overview.txt"
+      }
+    ],
+    "config_snapshot": {
+      "app": {
+        "answer_max_sentences": 3,
+        "disclaimer": "Facts-only. No investment advice.",
+        "last_updated_prefix": "Last updated from sources:"
+      },
+      "sources": {
+        "allowlist_file": "config/sources.yaml",
+        "follow_internal_links": false,
+        "request_timeout_seconds": 20,
+        "max_retries": 2,
+        "user_agent": "GrowwFaqRagDemo/1.0 (educational prototype)"
+      },
+      "chunking": {
+        "strategy": "structure_aware_fact",
+        "max_tokens": 300,
+        "overlap_tokens": 40,
+        "min_chunk_chars": 40,
+        "fallback_strategy": "heading_recursive"
+      },
+      "embedding": {
+        "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+        "normalize_embeddings": true,
+        "batch_size": 32,
+        "device": "cpu"
+      },
+      "vector_store": {
+        "provider": "chromadb",
+        "persist_directory": "data/phase4_vectorstore/chroma",
+        "collection_name": "groww_mf_faq",
+        "distance": "cosine"
+      },
+      "retrieval": {
+        "top_k": 5,
+        "max_context_chunks": 4,
+        "similarity_threshold": 0.4,
+        "enable_metadata_filter": true
+      },
+      "llm": {
+        "provider": "groq",
+        "temperature": 0.0,
+        "max_output_tokens": 220,
+        "providers": {
+          "groq": {
+            "model_env_var": "GROQ_MODEL_ID",
+            "api_key_env_var": "GROQ_API_KEY"
+          },
+          "gemini": {
+            "model_env_var": "GEMINI_MODEL_ID",
+            "api_key_env_var": "GEMINI_API_KEY"
+          },
+          "openai": {
+            "model_env_var": "OPENAI_MODEL_ID",
+            "api_key_env_var": "OPENAI_API_KEY"
+          },
+          "anthropic": {
+            "model_env_var": "ANTHROPIC_MODEL_ID",
+            "api_key_env_var": "ANTHROPIC_API_KEY"
+          },
+          "mistral": {
+            "model_env_var": "MISTRAL_MODEL_ID",
+            "api_key_env_var": "MISTRAL_API_KEY"
+          }
+        }
+      },
+      "guardrails": {
+        "education_url": "",
+        "factsheet_url_template": ""
+      },
+      "paths": {
+        "data_dir": "data",
+        "phase1_dir": "data/phase1_loading",
+        "phase2_dir": "data/phase2_chunking",
+        "phase3_dir": "data/phase3_embeddings",
+        "phase4_dir": "data/phase4_vectorstore",
+        "phase5_dir": "data/phase5_retrieval",
+        "phase6_dir": "data/phase6_generation",
+        "phase7_dir": "data/phase7_evaluation"
+      }
+    }
+  },
+  "chunking": {
+    "status": "ok",
+    "timestamp": "2026-12-25T09:06:47Z",
+    "strategy": "structure_aware_fact",
+    "fallback_strategy": "heading_recursive",
+    "source_count": 5,
+    "processed_count": 5,
+    "chunk_count": 101,
+    "sources": [
+      {
+        "source_id": "hdfc-large-cap-direct-growth",
+        "scheme_name": "HDFC Large Cap Fund Direct Growth",
+        "page_type": "scheme",
+        "source_url": "https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth",
+        "chunk_count": 16,
+        "status": "ok",
+        "fallback_used": false
+      },
+      {
+        "source_id": "hdfc-flexi-cap-direct-growth",
+        "scheme_name": "HDFC Flexi Cap Direct Plan Growth",
+        "page_type": "scheme",
+        "source_url": "https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth",
+        "chunk_count": 16,
+        "status": "ok",
+        "fallback_used": false
+      },
+      {
+        "source_id": "hdfc-elss-tax-saver-direct-growth",
+        "scheme_name": "HDFC ELSS Tax Saver Fund Direct Plan Growth",
+        "page_type": "scheme",
+        "source_url": "https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth",
+        "chunk_count": 17,
+        "status": "ok",
+        "fallback_used": false
+      },
+      {
+        "source_id": "hdfc-mid-cap-direct-growth",
+        "scheme_name": "HDFC Mid Cap Fund Direct Growth",
+        "page_type": "scheme",
+        "source_url": "https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth",
+        "chunk_count": 16,
+        "status": "ok",
+        "fallback_used": false
+      },
+      {
+        "source_id": "hdfc-mf-amc-overview",
+        "scheme_name": "HDFC Mutual Fund — AMC Overview",
+        "page_type": "amc_overview",
+        "source_url": "https://groww.in/mutual-funds/amc/hdfc-mutual-funds",
+        "chunk_count": 36,
+        "status": "ok",
+        "fallback_used": false
+      }
+    ],
+    "outputs": {
+      "chunks": "data/phase2_chunking/chunks.jsonl",
+      "preview": "data/phase2_chunking/chunks_preview.md"
+    },
+    "config_snapshot": {
+      "strategy": "structure_aware_fact",
+      "max_tokens": 300,
+      "overlap_tokens": 40,
+      "min_chunk_chars": 40,
+      "fallback_strategy": "heading_recursive"
+    }
+  },
+  "embedding": {
+    "status": "ok",
+    "timestamp": "2026-12-25T09:06:47Z",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "normalize_embeddings": true,
+    "dimension": 384,
+    "dtype": "float32",
+    "chunk_count": 101,
+    "chunks_content_hash": "d934793407ec54ee8c406b6fd8bbdf5d499f65f30b6d9b6b80dc5d5570f99e5f",
+    "batch_size": 32,
+    "device": "cpu",
+    "duration_seconds": 1.835,
+    "outputs": {
+      "embeddings": "data/phase3_embeddings/embeddings.npy",
+      "embedding_records": "data/phase3_embeddings/embedding_records.jsonl",
+      "embedding_manifest": "data/phase3_embeddings/embedding_manifest.json"
+    },
+    "config_snapshot": {
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "normalize_embeddings": true,
+      "batch_size": 32,
+      "device": "cpu"
+    }
+  },
+  "vector_store": {
+    "status": "ok",
+    "timestamp": "2026-12-25T09:06:49Z",
+    "collection_name": "groww_mf_faq",
+    "collection_count": 101,
+    "chunk_count": 101,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_dimension": 384,
+    "persist_directory": "data/phase4_vectorstore/chroma",
+    "distance": "cosine",
+    "hnsw_space": "cosine",
+    "chunks_content_hash": "d934793407ec54ee8c406b6fd8bbdf5d499f65f30b6d9b6b80dc5d5570f99e5f",
+    "upsert_batch_size": 128,
+    "upsert_batches": 1,
+    "stale_sources_removed": [],
+    "sources": [
+      {
+        "source_id": "hdfc-elss-tax-saver-direct-growth",
+        "chunk_count": 17
+      },
+      {
+        "source_id": "hdfc-flexi-cap-direct-growth",
+        "chunk_count": 16
+      },
+      {
+        "source_id": "hdfc-large-cap-direct-growth",
+        "chunk_count": 16
+      },
+      {
+        "source_id": "hdfc-mf-amc-overview",
+        "chunk_count": 36
+      },
+      {
+        "source_id": "hdfc-mid-cap-direct-growth",
+        "chunk_count": 16
+      }
+    ],
+    "duration_seconds": 0.329,
+    "inputs": {
+      "chunks": "data/phase2_chunking/chunks.jsonl",
+      "embeddings": "data/phase3_embeddings/embeddings.npy",
+      "embedding_records": "data/phase3_embeddings/embedding_records.jsonl",
+      "embedding_manifest": "data/phase3_embeddings/embedding_manifest.json"
+    },
+    "config_snapshot": {
+      "provider": "chromadb",
+      "persist_directory": "data/phase4_vectorstore/chroma",
+      "collection_name": "groww_mf_faq",
+      "distance": "cosine"
+    }
+  },
+  "ingest": {
+    "status": "ok",
+    "timestamp": "2026-12-25T09:06:49Z",
+    "duration_seconds": 4.391,
+    "stages": {
+      "loading": {
+        "status": "ok",
+        "duration_seconds": 2.002,
+        "source_count": 5,
+        "ok_count": 5
+      },
+      "chunking": {
+        "status": "ok",
+        "duration_seconds": 0.222,
+        "chunk_count": 101,
+        "processed_count": 5,
+        "source_count": 5
+      },
+      "embedding": {
+        "status": "ok",
+        "duration_seconds": 1.836,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimension": 384,
+        "chunk_count": 101
+      },
+      "vector_store": {
+        "status": "ok",
+        "duration_seconds": 0.33,
+        "collection_name": "groww_mf_faq",
+        "collection_count": 101
+      }
+    },
+    "counts": {
+      "sources": 5,
+      "chunks": 101,
+      "embeddings": 101,
+      "collection_count": 101
+    },
+    "config_snapshot": {
+      "app": {
+        "answer_max_sentences": 3,
+        "disclaimer": "Facts-only. No investment advice.",
+        "last_updated_prefix": "Last updated from sources:"
+      },
+      "sources": {
+        "allowlist_file": "config/sources.yaml",
+        "follow_internal_links": false,
+        "request_timeout_seconds": 20,
+        "max_retries": 2,
+        "user_agent": "GrowwFaqRagDemo/1.0 (educational prototype)"
+      },
+      "chunking": {
+        "strategy": "structure_aware_fact",
+        "max_tokens": 300,
+        "overlap_tokens": 40,
+        "min_chunk_chars": 40,
+        "fallback_strategy": "heading_recursive"
+      },
+      "embedding": {
+        "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+        "normalize_embeddings": true,
+        "batch_size": 32,
+        "device": "cpu"
+      },
+      "vector_store": {
+        "provider": "chromadb",
+        "persist_directory": "data/phase4_vectorstore/chroma",
+        "collection_name": "groww_mf_faq",
+        "distance": "cosine"
+      },
+      "retrieval": {
+        "top_k": 5,
+        "max_context_chunks": 4,
+        "similarity_threshold": 0.4,
+        "enable_metadata_filter": true
+      },
+      "llm": {
+        "provider": "groq",
+        "temperature": 0.0,
+        "max_output_tokens": 220,
+        "providers": {
+          "groq": {
+            "model_env_var": "GROQ_MODEL_ID",
+            "api_key_env_var": "GROQ_API_KEY"
+          },
+          "gemini": {
+            "model_env_var": "GEMINI_MODEL_ID",
+            "api_key_env_var": "GEMINI_API_KEY"
+          },
+          "openai": {
+            "model_env_var": "OPENAI_MODEL_ID",
+            "api_key_env_var": "OPENAI_API_KEY"
+          },
+          "anthropic": {
+            "model_env_var": "ANTHROPIC_MODEL_ID",
+            "api_key_env_var": "ANTHROPIC_API_KEY"
+          },
+          "mistral": {
+            "model_env_var": "MISTRAL_MODEL_ID",
+            "api_key_env_var": "MISTRAL_API_KEY"
+          }
+        }
+      },
+      "guardrails": {
+        "education_url": "",
+        "factsheet_url_template": ""
+      },
+      "paths": {
+        "data_dir": "data",
+        "phase1_dir": "data/phase1_loading",
+        "phase2_dir": "data/phase2_chunking",
+        "phase3_dir": "data/phase3_embeddings",
+        "phase4_dir": "data/phase4_vectorstore",
+        "phase5_dir": "data/phase5_retrieval",
+        "phase6_dir": "data/phase6_generation",
+        "phase7_dir": "data/phase7_evaluation"
+      }
+    }
+  }
+}

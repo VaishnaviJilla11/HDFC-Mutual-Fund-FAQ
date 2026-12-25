@@ -1,0 +1,35 @@
+# Exactly five official public pages. The crawler MUST NOT follow links inside these pages.
+sources:
+  - source_id: hdfc-large-cap-direct-growth
+    page_type: scheme
+    scheme_name: "HDFC Large Cap Fund Direct Growth"
+    category: large_cap
+    aliases: ["large cap", "large cap fund"]
+    url: "https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth"
+
+  - source_id: hdfc-flexi-cap-direct-growth
+    page_type: scheme
+    scheme_name: "HDFC Flexi Cap Direct Plan Growth"
+    category: flexi_cap
+    aliases: ["flexi cap", "flexi cap fund"]
+    url: "https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth"
+
+  - source_id: hdfc-elss-tax-saver-direct-growth
+    page_type: scheme
+    scheme_name: "HDFC ELSS Tax Saver Fund Direct Plan Growth"
+    category: elss
+    aliases: ["elss", "tax saver", "elss tax saver"]
+    url: "https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth"
+
+  - source_id: hdfc-mid-cap-direct-growth
+    page_type: scheme
+    scheme_name: "HDFC Mid Cap Fund Direct Growth"
+    category: mid_cap
+    aliases: ["mid cap", "mid cap fund"]
+    url: "https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth"
+
+  - source_id: hdfc-mf-amc-overview
+    page_type: amc_overview
+    name: "HDFC Mutual Fund — AMC Overview"
+    aliases: ["amc", "amc overview", "hdfc mutual fund"]
+    url: "https://groww.in/mutual-funds/amc/hdfc-mutual-funds"

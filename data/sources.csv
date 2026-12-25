@@ -1,0 +1,6 @@
+source_id,page_type,scheme_name,url,role,fetched_at,http_status,status,content_sha256
+hdfc-large-cap-direct-growth,scheme,HDFC Large Cap Fund Direct Growth,https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth,scraped,2026-12-25T09:06:46Z,200,ok,393c60164a4a83674d72beb778220da618671fa254bde4e06b1f3b1a6ff2f965
+hdfc-flexi-cap-direct-growth,scheme,HDFC Flexi Cap Direct Plan Growth,https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth,scraped,2026-12-25T09:06:46Z,200,ok,9027d0c3982bf1bfe4925cf34c79182ff2c23ef8849bcc9cc288d427bfcc2fe6
+hdfc-elss-tax-saver-direct-growth,scheme,HDFC ELSS Tax Saver Fund Direct Plan Growth,https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth,scraped,2026-12-25T09:06:47Z,200,ok,d8921f1f1bb8249123d94785230b46dc771e7e84ba2d21c915908280615e5487
+hdfc-mid-cap-direct-growth,scheme,HDFC Mid Cap Fund Direct Growth,https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth,scraped,2026-12-25T09:06:47Z,200,ok,9786d369d5b06fef46bc14e807c3c3ea33942fc5ffe42ccdc09ca89eab134c67
+hdfc-mf-amc-overview,amc_overview,HDFC Mutual Fund — AMC Overview,https://groww.in/mutual-funds/amc/hdfc-mutual-funds,scraped,2026-12-25T09:06:47Z,200,ok,5201ec0ee6e6afcbfafe1b78345d7c7d928a053784ce68b993006ff73dc209a2
