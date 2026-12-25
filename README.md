@@ -266,11 +266,18 @@ variables.
 
 The repository includes `api/index.py`, `api/ask.py`, and `vercel.json` for a
 lightweight FastAPI serverless entry point. The serverless API uses the same PII
-and intent guardrails as the local service, then answers only when a stored chunk
-has an exact fact-label match. It returns a single allowlisted citation and the
-chunk's fetch date. It does not download the embedding model, access local Chroma,
-or call an LLM; unsupported or multi-scheme queries fail closed. Install the
-project and `requirements-vercel.txt` through the checked-in Vercel install command.
+and intent guardrails as the local service, then selects stored chunks by exact
+fact-label match. When `GROQ_API_KEY` and `GROQ_MODEL_ID` are configured in Vercel,
+Groq generates a concise response from those chunks and the shared answer
+validator checks its citation, length, PII, and advice language. If Groq is
+unavailable, the API falls back to the selected extractive chunk. It does not
+download the embedding model or access local Chroma; unsupported or multi-scheme
+queries fail closed. Install the project and `requirements-vercel.txt` through the
+checked-in Vercel install command.
+
+For hosted Groq generation, add `GROQ_API_KEY` and `GROQ_MODEL_ID` in the Vercel
+project's Environment Variables, then redeploy. Vercel does not read the local
+`.env` or `.env.example` files.
 
 Latest live evaluation run (Groq; see
 `data/phase7_evaluation/eval_results.json`):
